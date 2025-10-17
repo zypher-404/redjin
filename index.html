@@ -284,7 +284,7 @@
         .hero-content {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 100px; /* Увеличили отступ между текстом и изображением */
+            gap: 80px; /* Увеличили отступ между текстом и изображением */
             align-items: center;
         }
         
@@ -480,14 +480,15 @@
         
         .character-image img {
             max-width: 100%;
+            width: 500px; /* Увеличили размер изображения */
+            height: auto;
             border-radius: 16px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
             transition: all 0.3s ease;
+            /* Убраны тени и фон */
         }
         
         .character-image img:hover {
             transform: scale(1.02);
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
         }
         
         /* Секция CTA */
@@ -972,6 +973,10 @@
             .contact-grid {
                 grid-template-columns: 1fr;
             }
+            
+            .character-image img {
+                width: 400px; /* Уменьшаем изображение на планшетах */
+            }
         }
         
         @media (max-width: 768px) {
@@ -1029,6 +1034,11 @@
             
             .cta-section h2 {
                 font-size: 2.2rem;
+            }
+            
+            /* Скрываем изображение персонажа на мобильных устройствах */
+            .character-image {
+                display: none;
             }
         }
     </style>
@@ -1105,10 +1115,10 @@
         <section class="cta-section">
             <div class="cta-container">
                 <h2 class="fade-in">Присоединяйся к нам!</h2>
-                <p class="fade-in" data-delay="200">Стань частью нашего растущего сообщества. Скачай клиент и начни свою историю в мире REDJIN RP уже сегодня!</p>
+                <p class="fade-in" data-delay="200">Стань частью нашего растущего сообщества. Скачай коннект и начни свою историю в мире REDJIN RP уже сегодня!</p>
                 <div class="button-group fade-in" data-delay="400">
                     <a href="https://disk.yandex.ru/d/ydZzudwZCouqpw" class="btn btn-primary" target="_blank">
-                        <i class="fas fa-download"></i> Скачать клиент
+                        <i class="fas fa-download"></i> Скачать коннект
                     </a>
                     <a href="#" class="btn btn-secondary" data-page="contact">
                         <i class="fas fa-users"></i> Наши сообщества
@@ -1155,35 +1165,35 @@
             <div class="contact-container">
                 <div class="contact-grid">
                     <div class="contact-info slide-in-left" data-delay="0">
-                        <h3>Установка клиента</h3>
-                        <p>Скачайте клиент игры по ссылке ниже. Установка проста и не займет много времени.</p>
+                        <h3>Установка коннекта</h3>
+                        <p>Скачайте коннект игры по ссылке ниже. Установка проста и не займет много времени.</p>
                         
                         <div class="contact-details">
                             <div class="contact-item fade-in" data-delay="100">
                                 <i class="fas fa-download"></i>
                                 <div>
-                                    <h4>Скачать клиент</h4>
-                                    <p>Версия 1.0</p>
+                                    <h4>Скачать коннект</h4>
+                                    <p>Актуальная версия</p>
                                 </div>
                             </div>
                             <div class="contact-item fade-in" data-delay="200">
                                 <i class="fas fa-hdd"></i>
                                 <div>
                                     <h4>Размер</h4>
-                                    <p>~2.5 ГБ</p>
+                                    <p>~11,5 ГБ</p>
                                 </div>
                             </div>
                             <div class="contact-item fade-in" data-delay="300">
                                 <i class="fas fa-desktop"></i>
                                 <div>
                                     <h4>Системные требования</h4>
-                                    <p>Windows 7+</p>
+                                    <p>Windows 10+</p>
                                 </div>
                             </div>
                         </div>
                         
                         <a href="https://disk.yandex.ru/d/ydZzudwZCouqpw" class="btn btn-primary zoom-in" target="_blank" style="margin-top: 20px; display: inline-block;" data-delay="400">
-                            <i class="fas fa-download"></i> Скачать клиент
+                            <i class="fas fa-download"></i> Скачать коннект
                         </a>
                     </div>
                     
@@ -1298,7 +1308,7 @@
                     <i class="fab fa-telegram"></i> Telegram
                 </a>
                 <a href="https://disk.yandex.ru/d/ydZzudwZCouqpw" class="social-link fade-in" target="_blank" data-delay="300">
-                    <i class="fas fa-download"></i> Скачать игру
+                    <i class="fas fa-download"></i> Скачать коннект
                 </a>
             </div>
             
