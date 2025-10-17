@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REDJIN RP - Ролевой проект</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Базовые стили и переменные цветов */
+        :root {
+            --primary-dark: #0a0a0a;
+            --dark-gray: #111111;
+            --medium-gray: #1a1a1a;
+            --light-gray: #252525;
+            --accent-red: #8B0000;
+            --accent-dark-red: #660000;
+            --text-light: #e6e6e6;
+            --text-white: #FFFFFF;
+            --border-color: #333333;
+            --card-bg: rgba(25, 25, 25, 0.8);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--dark-gray) 100%);
+            color: var(--text-white);
+            overflow-x: hidden;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        /* Навигация */
+        .nav-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            width: 90%;
+            max-width: 1100px;
+        }
+        
+        .nav-container.hidden {
+            transform: translateX(-50%) translateY(-100px);
+            opacity: 0;
+        }
+        
+        .nav-panel {
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(15px);
+            border-radius: 16px;
+            padding: 15px 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.4rem;
+            text-decoration: none;
+            color: var(--text-white);
+            transition: transform 0.3s ease;
+        }
+        
+        .logo:hover {
+            transform: translateY(-2px);
+        }
+        
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            margin-right: 12px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+        
+        .logo-text {
+            color: var(--text-white);
+            font-weight: 700;
+            background: linear-gradient(45deg, #ffffff, #b3b3b3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .menu-toggle {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+        }
+        
+        .menu-toggle:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .menu-toggle span {
+            display: block;
+            width: 24px;
+            height: 2px;
+            background: var(--text-white);
+            margin: 3px 0;
+            transition: all 0.3s ease;
+            border-radius: 1px;
+        }
+        
+        .menu-toggle.active span:nth-child(1) {
+            transform: rotate(45deg) translate(6px, 6px);
+            background: var(--accent-red);
+        }
+        
+        .menu-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+        
+        .menu-toggle.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(6px, -6px);
+            background: var(--accent-red);
+        }
+        
+        .nav-menu {
+            position: absolute;
+            top: 70px;
+            right: 0;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border-color);
+            width: 220px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px) scale(0.95);
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        
+        .nav-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+        
+        .nav-links {
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin-bottom: 12px;
+        }
+        
+        .nav-links a {
+            color: var(--text-white);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .nav-links a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .nav-links a:hover::before {
+            left: 100%;
+        }
+        
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-light);
+            transform: translateX(5px);
+        }
+        
+        .nav-links a i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .nav-links a:hover i {
+            transform: scale(1.2);
+        }
+        
+        /* Основной контент */
+        .page {
+            min-height: 100vh;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            padding-top: 140px; /* Увеличен отступ */
+        }
+        
+        .page.active {
+            display: block;
+            opacity: 1;
+            animation: fadeIn 0.6s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Главная страница */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            padding: 0 20px;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(139, 0, 0, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(139, 0, 0, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(139, 0, 0, 0.05) 0%, transparent 50%);
+            z-index: -1;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(1deg); }
+        }
+        
+        .hero-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        .hero-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 100px; /* Увеличили отступ между текстом и изображением */
+            align-items: center;
+        }
+        
+        .hero-text h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: slideUp 0.8s ease 0.2s forwards;
+        }
+        
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .hero-text .subtitle {
+            font-size: 1.8rem;
+            color: var(--text-light);
+            margin-bottom: 15px;
+            opacity: 0;
+            animation: slideUp 0.8s ease 0.3s forwards;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .hero-text .subtitle::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background: var(--accent-red);
+            animation: expandWidth 1s ease 1s forwards;
+        }
+        
+        @keyframes expandWidth {
+            to { width: 100%; }
+        }
+        
+        .text-gradient {
+            background: linear-gradient(45deg, #ffffff, #b3b3b3, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: gradientShift 3s ease-in-out infinite;
+            position: relative;
+            display: inline-block;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .hero-text p {
+            font-size: 1.2rem;
+            color: var(--text-light);
+            margin-bottom: 35px;
+            line-height: 1.6;
+            opacity: 0;
+            animation: slideUp 0.8s ease 0.4s forwards;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 50px;
+            flex-wrap: wrap;
+            opacity: 0;
+            animation: slideUp 0.8s ease 0.6s forwards;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn-primary {
+            background: var(--accent-red);
+            color: white;
+            border: 1px solid var(--accent-dark-red);
+        }
+        
+        .btn-primary:hover {
+            background: var(--accent-dark-red);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-white);
+            border: 2px solid var(--medium-gray);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            opacity: 0;
+            animation: slideUp 0.8s ease 0.8s forwards;
+        }
+        
+        .stat-item {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.02), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .stat-item:hover::before {
+            left: 100%;
+        }
+        
+        .stat-item:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-item .number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-white);
+        }
+        
+        .stat-item .label {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        
+        .character-image {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            animation: slideUp 0.8s ease 0.7s forwards;
+        }
+        
+        .character-image img {
+            max-width: 100%;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+        }
+        
+        .character-image img:hover {
+            transform: scale(1.02);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Секция CTA */
+        .cta-section {
+            padding: 100px 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(139, 0, 0, 0.1) 0%, transparent 50%);
+            z-index: -1;
+        }
+        
+        .cta-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .cta-section h2 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 24px;
+            color: var(--text-white);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease;
+        }
+        
+        .cta-section.active h2 {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .cta-section p {
+            font-size: 1.2rem;
+            color: var(--text-light);
+            margin-bottom: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease 0.2s;
+        }
+        
+        .cta-section.active p {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .cta-section .button-group {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease 0.4s;
+        }
+        
+        .cta-section.active .button-group {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Секции */
+        .section {
+            padding: 100px 20px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+        
+        .section.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .section-title {
+            text-align: center;
+            font-size: 2.8rem;
+            margin-bottom: 4rem;
+            position: relative;
+            font-weight: 800;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease 0.2s;
+        }
+        
+        .section.active .section-title {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            width: 80px;
+            height: 4px;
+            background: var(--accent-red);
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+            animation: expandWidth 0.8s ease 0.5s forwards;
+        }
+        
+        /* Карточки услуг */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        
+        .service-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 2.5rem 2rem;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--accent-red);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+        
+        .service-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .section.active .service-card {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.6s ease calc(0.1s * var(--i));
+        }
+        
+        .service-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .service-icon {
+            width: 70px;
+            height: 70px;
+            background: var(--medium-gray);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .service-card:hover .service-icon {
+            transform: scale(1.1) rotate(5deg);
+            background: var(--accent-red);
+        }
+        
+        .service-card h3 {
+            font-size: 1.6rem;
+            margin-bottom: 1.2rem;
+            color: var(--text-white);
+        }
+        
+        .service-card p {
+            color: var(--text-light);
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+        }
+        
+        /* Контакты */
+        .contact-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 3rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+        }
+        
+        .contact-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-white);
+        }
+        
+        .contact-details {
+            margin-bottom: 2rem;
+        }
+        
+        .contact-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding: 15px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .contact-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .contact-item:hover::before {
+            left: 100%;
+        }
+        
+        .contact-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(5px);
+        }
+        
+        .contact-item i {
+            width: 50px;
+            height: 50px;
+            background: var(--medium-gray);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1.5rem;
+            color: var(--text-white);
+            font-size: 1.3rem;
+            transition: all 0.3s ease;
+        }
+        
+        .contact-item:hover i {
+            transform: scale(1.1);
+            background: var(--accent-red);
+        }
+        
+        /* Футер */
+        footer {
+            background: var(--primary-dark);
+            padding: 4rem 20px 2.5rem;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 50% 0%, rgba(139, 0, 0, 0.1) 0%, transparent 50%);
+            z-index: 0;
+        }
+        
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin: 2.5rem 0;
+        }
+        
+        .social-link {
+            display: flex;
+            align-items: center;
+            color: var(--text-light);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            padding: 12px 24px;
+            border-radius: 12px;
+            background: rgba(74, 74, 74, 0.1);
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .social-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .social-link:hover::before {
+            left: 100%;
+        }
+        
+        .social-link:hover {
+            color: var(--text-white);
+            background: rgba(139, 0, 0, 0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .social-link i {
+            margin-right: 10px;
+            font-size: 1.3rem;
+        }
+        
+        .copyright {
+            color: #9CA3AF;
+            margin-top: 2.5rem;
+            font-size: 1rem;
+        }
+        
+        .project-info {
+            margin-top: 2rem;
+            padding: 2rem;
+            background: rgba(74, 74, 74, 0.1);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .project-info::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.03), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .project-info:hover::before {
+            left: 100%;
+        }
+        
+        .project-info:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .project-info h3 {
+            color: var(--text-white);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+        
+        .project-info p {
+            color: var(--text-light);
+            margin-bottom: 0.8rem;
+        }
+        
+        .instruction-list {
+            margin: 20px 0;
+            padding-left: 20px;
+        }
+        
+        .instruction-list li {
+            margin-bottom: 15px;
+            color: var(--text-light);
+            line-height: 1.5;
+            transition: all 0.3s ease;
+            padding: 5px 0;
+        }
+        
+        .instruction-list li:hover {
+            color: var(--text-white);
+            transform: translateX(5px);
+        }
+        
+        .download-info {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(139, 0, 0, 0.1);
+            border-radius: 12px;
+            border-left: 4px solid var(--accent-red);
+            transition: all 0.3s ease;
+        }
+        
+        .download-info:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Анимации для появления при скролле */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+        
+        .fade-in.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .slide-in-left {
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: all 0.6s ease;
+        }
+        
+        .slide-in-left.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .slide-in-right {
+            opacity: 0;
+            transform: translateX(50px);
+            transition: all 0.6s ease;
+        }
+        
+        .slide-in-right.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .zoom-in {
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.6s ease;
+        }
+        
+        .zoom-in.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 1024px) {
+            .hero-content {
+                grid-template-columns: 1fr;
+                gap: 50px;
+            }
+            
+            .hero-text h1 {
+                font-size: 2.8rem;
+            }
+            
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .nav-container {
+                width: 95%;
+            }
+            
+            .page {
+                padding-top: 120px;
+            }
+            
+            .hero-text h1 {
+                font-size: 2.4rem;
+            }
+            
+            .hero-text .subtitle {
+                font-size: 1.4rem;
+            }
+            
+            .hero-text p {
+                font-size: 1.1rem;
+            }
+            
+            .button-group {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .section {
+                padding: 80px 20px;
+            }
+            
+            .section-title {
+                font-size: 2.4rem;
+            }
+            
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .social-links {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .cta-section h2 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Навигация -->
+    <div class="nav-container">
+        <div class="nav-panel">
+            <a href="#" class="logo">
+                <div class="logo-icon">
+                    <img src="https://i.postimg.cc/fLmX6QkV/IMG-2490.png" alt="REDJIN RP Logo">
+                </div>
+                <span class="logo-text">REDJIN RP</span>
+            </a>
+            <div class="menu-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <div class="nav-menu">
+                <ul class="nav-links">
+                    <li><a href="#" data-page="home"><i class="fas fa-home"></i> Главная</a></li>
+                    <li><a href="#" data-page="about"><i class="fas fa-info-circle"></i> О проекте</a></li>
+                    <li><a href="#" data-page="download"><i class="fas fa-download"></i> Скачать</a></li>
+                    <li><a href="#" data-page="contact"><i class="fas fa-users"></i> Сообщества</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Главная страница -->
+    <div id="home" class="page active">
+        <section class="hero">
+            <div class="hero-container">
+                <div class="hero-content">
+                    <div class="hero-text">
+                        <div class="subtitle">Ролевой проект</div>
+                        <h1><span class="text-gradient">REDJIN RP</span></h1>
+                        <p>Новый ролевой проект в духе Радмира с уникальной атмосферой и системой геймплея. Присоединяйся к нашему сообществу и стань частью захватывающего мира!</p>
+                        <div class="button-group">
+                            <a href="https://disk.yandex.ru/d/ydZzudwZCouqpw" class="btn btn-primary" target="_blank">
+                                <i class="fas fa-download"></i> Скачать игру
+                            </a>
+                            <a href="#" class="btn btn-secondary" data-page="about">
+                                <i class="fas fa-info-circle"></i> О проекте
+                            </a>
+                        </div>
+                        <div class="stats">
+                            <div class="stat-item fade-in" data-delay="0">
+                                <div class="number">10+</div>
+                                <div class="label">Активных игроков</div>
+                            </div>
+                            <div class="stat-item fade-in" data-delay="100">
+                                <div class="number">24/7</div>
+                                <div class="label">Работа сервера</div>
+                            </div>
+                            <div class="stat-item fade-in" data-delay="200">
+                                <div class="number">100%</div>
+                                <div class="label">Стабильность</div>
+                            </div>
+                            <div class="stat-item fade-in" data-delay="300">
+                                <div class="number">Обновления</div>
+                                <div class="label">Каждый месяц</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="character-image zoom-in">
+                        <img src="https://i.postimg.cc/dh8PKVzz/IMG-2489.png" alt="Персонаж REDJIN RP">
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="cta-section">
+            <div class="cta-container">
+                <h2 class="fade-in">Присоединяйся к нам!</h2>
+                <p class="fade-in" data-delay="200">Стань частью нашего растущего сообщества. Скачай клиент и начни свою историю в мире REDJIN RP уже сегодня!</p>
+                <div class="button-group fade-in" data-delay="400">
+                    <a href="https://disk.yandex.ru/d/ydZzudwZCouqpw" class="btn btn-primary" target="_blank">
+                        <i class="fas fa-download"></i> Скачать клиент
+                    </a>
+                    <a href="#" class="btn btn-secondary" data-page="contact">
+                        <i class="fas fa-users"></i> Наши сообщества
+                    </a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- О проекте -->
+    <div id="about" class="page">
+        <section class="section">
+            <h2 class="section-title fade-in">О проекте</h2>
+            <div class="services-grid">
+                <div class="service-card slide-in-left" style="--i: 1" data-delay="0">
+                    <div class="service-icon">
+                        <i class="fas fa-gamepad"></i>
+                    </div>
+                    <h3>Уникальный геймплей</h3>
+                    <p>REDJIN RP предлагает уникальную систему ролевой игры с глубокой проработкой механик и баланса. Мы создали проект, вдохновленный лучшими традициями Радмира, но с собственными уникальными особенностями.</p>
+                </div>
+                <div class="service-card fade-in" style="--i: 2" data-delay="200">
+                    <div class="service-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Стабильность и защита</h3>
+                    <p>Наш сервер работает 24/7 с минимальным временем простоя. Мы используем современные системы защиты от читеров и обеспечиваем честную игру для всех участников.</p>
+                </div>
+                <div class="service-card slide-in-right" style="--i: 3" data-delay="400">
+                    <div class="service-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>Активное сообщество</h3>
+                    <p>Мы гордимся нашим дружелюбным и активным сообществом. Администрация всегда на связи и готова помочь с любыми вопросами. Присоединяйся к нашей семье!</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Скачать -->
+    <div id="download" class="page">
+        <section class="section">
+            <h2 class="section-title fade-in">Скачать игру</h2>
+            <div class="contact-container">
+                <div class="contact-grid">
+                    <div class="contact-info slide-in-left" data-delay="0">
+                        <h3>Установка клиента</h3>
+                        <p>Скачайте клиент игры по ссылке ниже. Установка проста и не займет много времени.</p>
+                        
+                        <div class="contact-details">
+                            <div class="contact-item fade-in" data-delay="100">
+                                <i class="fas fa-download"></i>
+                                <div>
+                                    <h4>Скачать клиент</h4>
+                                    <p>Версия 1.0</p>
+                                </div>
+                            </div>
+                            <div class="contact-item fade-in" data-delay="200">
+                                <i class="fas fa-hdd"></i>
+                                <div>
+                                    <h4>Размер</h4>
+                                    <p>~2.5 ГБ</p>
+                                </div>
+                            </div>
+                            <div class="contact-item fade-in" data-delay="300">
+                                <i class="fas fa-desktop"></i>
+                                <div>
+                                    <h4>Системные требования</h4>
+                                    <p>Windows 7+</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <a href="https://disk.yandex.ru/d/ydZzudwZCouqpw" class="btn btn-primary zoom-in" target="_blank" style="margin-top: 20px; display: inline-block;" data-delay="400">
+                            <i class="fas fa-download"></i> Скачать клиент
+                        </a>
+                    </div>
+                    
+                    <div class="contact-info slide-in-right" data-delay="200">
+                        <h3>Инструкция по установке</h3>
+                        <p>После скачивания выполните следующие шаги:</p>
+                        
+                        <ol class="instruction-list">
+                            <li class="fade-in" data-delay="300">Скачать сборку</li>
+                            <li class="fade-in" data-delay="400">Перекинуть всё в папку RADMIR CRMP.<br>
+                                (Путь: Этот компьютер - System (C:) - Program Files (x86) - RADMIR Games - RADMIR CRMP)</li>
+                            <li class="fade-in" data-delay="500">После того как перекинули коннекты в RADMIR CRMP, открываем радмир лаунчер, вводим свой ник, и заходим 🙂</li>
+                            <li class="fade-in" data-delay="600">Наслаждаемся игрой</li>
+                        </ol>
+                        
+                        <div class="download-info fade-in" data-delay="700">
+                            <h4>Важно!</h4>
+                            <p>Убедитесь, что у вас установлен RADMIR CRMP. Если нет, скачайте его с официального сайта.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Сообщества -->
+    <div id="contact" class="page">
+        <section class="section">
+            <h2 class="section-title fade-in">Наши сообщества</h2>
+            <div class="contact-container">
+                <div class="contact-grid">
+                    <div class="contact-info slide-in-left" data-delay="0">
+                        <h3>Присоединяйтесь к нам</h3>
+                        <p>Следите за новостями проекта, общайтесь с другими игроками и получайте помощь в наших сообществах.</p>
+                        
+                        <div class="contact-details">
+                            <div class="contact-item fade-in" data-delay="100">
+                                <i class="fab fa-vk"></i>
+                                <div>
+                                    <h4>ВКонтакте</h4>
+                                    <p>vk.ru/redjinroleplay</p>
+                                </div>
+                            </div>
+                            <div class="contact-item fade-in" data-delay="200">
+                                <i class="fab fa-telegram"></i>
+                                <div>
+                                    <h4>Telegram</h4>
+                                    <p>t.me/redjin_roleplay</p>
+                                </div>
+                            </div>
+                            <div class="contact-item fade-in" data-delay="300">
+                                <i class="fas fa-comments"></i>
+                                <div>
+                                    <h4>Чат игроков</h4>
+                                    <p>Доступен в ВК и Telegram</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-info slide-in-right" data-delay="200">
+                        <h3>Полезная информация</h3>
+                        <p>В наших сообществах вы найдете:</p>
+                        
+                        <div class="feature-list">
+                            <div class="feature-item fade-in" data-delay="300">
+                                <i class="fas fa-newspaper"></i>
+                                <span>Последние новости проекта</span>
+                            </div>
+                            <div class="feature-item fade-in" data-delay="400">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span>Анонсы мероприятий</span>
+                            </div>
+                            <div class="feature-item fade-in" data-delay="500">
+                                <i class="fas fa-question-circle"></i>
+                                <span>Помощь и поддержка</span>
+                            </div>
+                            <div class="feature-item fade-in" data-delay="600">
+                                <i class="fas fa-user-friends"></i>
+                                <span>Общение с игроками</span>
+                            </div>
+                        </div>
+                        
+                        <div class="button-group fade-in" style="margin-top: 30px;" data-delay="700">
+                            <a href="https://vk.ru/redjinroleplay" class="btn btn-primary" target="_blank">
+                                <i class="fab fa-vk"></i> ВКонтакте
+                            </a>
+                            <a href="https://t.me/redjin_roleplay" class="btn btn-secondary" target="_blank">
+                                <i class="fab fa-telegram"></i> Telegram
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Футер -->
+    <footer>
+        <div class="footer-content">
+            <div class="logo fade-in" data-delay="0">
+                <div class="logo-icon">
+                    <img src="https://i.postimg.cc/fLmX6QkV/IMG-2490.png" alt="REDJIN RP Logo">
+                </div>
+                <span class="logo-text">REDJIN RP</span>
+            </div>
+            <div class="social-links">
+                <a href="https://vk.ru/redjinroleplay" class="social-link fade-in" target="_blank" data-delay="100">
+                    <i class="fab fa-vk"></i> ВКонтакте
+                </a>
+                <a href="https://t.me/redjin_roleplay" class="social-link fade-in" target="_blank" data-delay="200">
+                    <i class="fab fa-telegram"></i> Telegram
+                </a>
+                <a href="https://disk.yandex.ru/d/ydZzudwZCouqpw" class="social-link fade-in" target="_blank" data-delay="300">
+                    <i class="fas fa-download"></i> Скачать игру
+                </a>
+            </div>
+            
+            <div class="project-info fade-in" data-delay="400">
+                <h3>REDJIN RP - Ролевой проект</h3>
+                <p>Уникальный ролевой проект в духе Радмира с активным сообществом и стабильным сервером.</p>
+                <p>ВКонтакте: <a href="https://vk.ru/redjinroleplay" style="color: var(--text-light); text-decoration: none;">vk.ru/redjinroleplay</a></p>
+                <p>Telegram: <a href="https://t.me/redjin_roleplay" style="color: var(--text-light); text-decoration: none;">t.me/redjin_roleplay</a></p>
+            </div>
+            
+            <p class="copyright fade-in" data-delay="500">© 2025 REDJIN RP. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Навигация между страницами
+        document.querySelectorAll('.nav-links a, .btn').forEach(link => {
+            link.addEventListener('click', function(e) {
+                if (this.getAttribute('data-page')) {
+                    e.preventDefault();
+                    const targetPage = this.getAttribute('data-page');
+                    
+                    // Скрыть все страницы
+                    document.querySelectorAll('.page').forEach(page => {
+                        page.classList.remove('active');
+                    });
+                    
+                    // Показать целевую страницу
+                    document.getElementById(targetPage).classList.add('active');
+                    
+                    // Закрыть меню на мобильных устройствах
+                    document.querySelector('.menu-toggle').classList.remove('active');
+                    document.querySelector('.nav-menu').classList.remove('active');
+                    
+                    // Прокрутить к верху
+                    window.scrollTo(0, 0);
+                    
+                    // Активировать секции на странице
+                    setTimeout(() => {
+                        const sections = document.querySelectorAll('.section');
+                        sections.forEach(section => {
+                            section.classList.add('active');
+                        });
+                        
+                        const ctaSection = document.querySelector('.cta-section');
+                        if (ctaSection) {
+                            ctaSection.classList.add('active');
+                        }
+                        
+                        // Активировать анимации при смене страницы
+                        setTimeout(animateOnScroll, 300);
+                    }, 300);
+                }
+            });
+        });
+
+        // Переключение меню
+        document.querySelector('.menu-toggle').addEventListener('click', function() {
+            this.classList.toggle('active');
+            document.querySelector('.nav-menu').classList.toggle('active');
+        });
+
+        // Активировать секции на главной странице
+        document.addEventListener('DOMContentLoaded', function() {
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(section => {
+                section.classList.add('active');
+            });
+            
+            const ctaSection = document.querySelector('.cta-section');
+            if (ctaSection) {
+                ctaSection.classList.add('active');
+            }
+            
+            // Запустить анимации при загрузке
+            setTimeout(animateOnScroll, 500);
+        });
+
+        // Скрытие/показ навигации при прокрутке
+        let lastScrollTop = 0;
+        const navContainer = document.querySelector('.nav-container');
+        let ticking = false;
+        
+        function updateNavVisibility() {
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            
+            if (scrollTop > lastScrollTop && scrollTop > 100) {
+                // Прокрутка вниз
+                navContainer.classList.add('hidden');
+            } else {
+                // Прокрутка вверх
+                navContainer.classList.remove('hidden');
+            }
+            
+            lastScrollTop = scrollTop;
+            ticking = false;
+        }
+        
+        window.addEventListener('scroll', function() {
+            if (!ticking) {
+                requestAnimationFrame(updateNavVisibility);
+                ticking = true;
+            }
+            
+            // Активировать анимации при скролле
+            animateOnScroll();
+        });
+
+        // Функция для анимации элементов при скролле
+        function animateOnScroll() {
+            const animatedElements = document.querySelectorAll('.fade-in, .slide-in-left, .slide-in-right, .zoom-in');
+            
+            animatedElements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementBottom = element.getBoundingClientRect().bottom;
+                const isVisible = (elementTop < window.innerHeight - 100) && (elementBottom > 0);
+                
+                if (isVisible) {
+                    const delay = element.getAttribute('data-delay') || 0;
+                    setTimeout(() => {
+                        element.classList.add('active');
+                    }, delay);
+                }
+            });
+        }
+
+        // Анимация появления элементов при скролле
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        // Наблюдаем за секциями
+        document.querySelectorAll('.section').forEach(section => {
+            observer.observe(section);
+        });
+        
+        // Наблюдаем за CTA секцией
+        const ctaSection = document.querySelector('.cta-section');
+        if (ctaSection) {
+            observer.observe(ctaSection);
+        }
+    </script>
+</body>
+</html>
